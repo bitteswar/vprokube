@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vproapp-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx   # depends on your ingress controller
+  rules:
+    - host: vprofile.bittinfo.xyz
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vproapp
+                port:
+                  number: 8080
+  tls:
+    - hosts:
+        - vproapp.example.com
+      secretName: vproapp-tls   # you must create this TLS secret separately

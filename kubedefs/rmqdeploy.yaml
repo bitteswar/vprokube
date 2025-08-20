@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vprormq
+  labels:
+    app: vprormq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vprormq
+  template:
+    metadata:
+      labels:
+        app: vprormq
+    spec:
+      containers:
+        - name: vprormq
+          image: rabbitmq                 # includes management UI
+          ports:
+            - containerPort: 5672        # RabbitMQ main port
+              name: vprormq-port
+            - containerPort: 15672       # Management UI port
+              name: http
+          env:
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom: 
+                secretKeyRef:
+                  name: app-secret
+                  key: rmq-pass  # value from Secret            
+            - name: RABBITMQ_DEFAULT_USER
+              value: "guest"

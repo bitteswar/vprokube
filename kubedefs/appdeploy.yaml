@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vproapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vproapp
+  template:
+    metadata:
+      labels:
+        app: vproapp
+    spec:
+      containers:
+        - name: vproapp
+          image: bitteswar/vproapp
+          ports:
+            - containerPort: 8080
+              name: vproapp-port
+      initContainers:
+        - name: init-mydb
+          image: busybox
+          command:
+            - sh
+            - -c
+            - >
+              until nslookup db.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local;
+              do echo "waiting for db"; sleep 2; done
+
+        - name: init-memcache
+          image: busybox
+          command:
+            - sh
+            - -c
+            - >
+              until nslookup memcache.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local;
+              do echo "waiting for memcache"; sleep 2; done
+
+        - name: init-rabbitmq
+          image: busybox
+          command:
+            - sh
+            - -c
+            - >
+              until nslookup rabbitmq.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local;
+              do echo "waiting for rabbitmq"; sleep 2; done

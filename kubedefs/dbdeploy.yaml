@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vprodb
+spec:
+  selector:
+    matchLabels:
+      app: vprodb
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: vprodb
+    spec:
+      containers:
+        - name: vprodb
+          image: bitteswar/vprofiledb
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: 
+                secretKeyRef:
+                  name: app-secret
+                  key: db-pass  # value from Secret
+          ports:
+            - containerPort: 3306
+              name: vprodb-port
+          volumeMounts:
+            - name: vpro-db-data
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: vpro-db-data
+          persistentVolumeClaim:
+            claimName: db-pv-claim
+      initContainers:
+       - name: remove-lost-found
+         image: busybox:latest
+         command:
+          - sh
+          - -c
+          - |
+            echo "Cleaning up lost+found directory if exists...";
+            rm -rf /var/lib/mysql/lost+found
+         volumeMounts:
+          - name: vpro-db-data
+            mountPath: /var/lib/mysql

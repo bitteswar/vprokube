@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vpromq01
+spec:
+  type: ClusterIP
+  selector:
+    app: vprormq
+  ports:
+    - name: vprormq-port  # optional but good Recommended when multiple ports exist, for clarity and compatibility with tools.
+      port: 5672
+      targetPort: vprormq-port
+      protocol: TCP
+    - name: http        # optional but good Recommended when multiple ports exist, for clarity and compatibility with tools.
+      port: 15672
+      targetPort: http
